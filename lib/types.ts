@@ -26,6 +26,8 @@ export interface Material {
   title: string;
   kind: MaterialKind;
   duration: string;
+  /** Full study text from course materials (optional). */
+  content?: string;
 }
 
 export interface McqQuestion {

@@ -2,32 +2,24 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js';
 
 const SESSION_KEY = 'studyhub-auth';
 
-let client: SupabaseClient | null = null;
-
-async function getSupabase(): Promise<SupabaseClient> {
-  if (!client) {
-    const res = await fetch('/api/auth/login');
-    if (!res.ok) throw new Error('Auth config unavailable');
-    const cfg = await res.json();
-    if (!cfg?.url || !cfg?.anonKey) throw new Error('Auth config unavailable');
-    client = createClient(cfg.url, cfg.anonKey);
-  }
-  return client;
+export interface StudyHubSession {
+  user: { email: string };
 }
 
 interface AuthState {
-  session: Session | null;
+  session: StudyHubSession | null;
   loading: boolean;
+  signIn: (session: StudyHubSession) => void;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = React.createContext<AuthState>({
   session: null,
   loading: true,
+  signIn: () => {},
   signOut: async () => {},
 });
 
@@ -35,58 +27,49 @@ export function useAuth() {
   return React.useContext(AuthContext);
 }
 
+function readStoredSession(): StudyHubSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { session?: StudyHubSession };
+    if (parsed?.session?.user?.email) return parsed.session;
+  } catch {
+    // storage may be unavailable or corrupt
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [session, setSession] = React.useState<Session | null>(null);
+  const [session, setSession] = React.useState<StudyHubSession | null>(null);
   const [loading, setLoading] = React.useState(true);
   const router = useRouter();
 
   React.useEffect(() => {
-    const setup = async () => {
-      try {
-        const c = await getSupabase();
-        c.auth.onAuthStateChange((_event, newSession) => {
-          setSession(newSession);
-          try {
-            if (newSession) {
-              localStorage.setItem(SESSION_KEY, JSON.stringify({ session: newSession }));
-            } else {
-              localStorage.removeItem(SESSION_KEY);
-            }
-          } catch {
-            // storage may be unavailable
-          }
-        });
-        const { data } = await c.auth.getSession();
-        setSession(data.session ?? null);
-      } catch {
-        setSession(null);
-      } finally {
-        setLoading(false);
-      }
-    };
+    setSession(readStoredSession());
+    setLoading(false);
+  }, []);
 
-    void setup();
+  const signIn = React.useCallback((next: StudyHubSession) => {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ session: next }));
+    } catch {
+      // storage may be unavailable
+    }
+    setSession(next);
   }, []);
 
   const signOut = React.useCallback(async () => {
     try {
-      const c = await getSupabase();
-      await c.auth.signOut();
+      localStorage.removeItem(SESSION_KEY);
     } catch {
-      // client unavailable; still clear local state
-    } finally {
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch {
-        // ignore
-      }
-      setSession(null);
-      router.replace('/login');
+      // ignore
     }
+    setSession(null);
+    router.replace('/login');
   }, [router]);
 
   return (
-    <AuthContext.Provider value={{ session, loading, signOut }}>
+    <AuthContext.Provider value={{ session, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

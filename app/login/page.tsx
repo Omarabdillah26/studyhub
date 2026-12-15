@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useAuth } from '@/components/auth-provider';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { signIn } = useAuth();
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
@@ -30,20 +32,12 @@ export default function LoginPage() {
         setError(data?.error || 'Sign-in failed. Please try again.');
         return;
       }
-      if (!data?.session?.access_token || !data?.session?.refresh_token) {
+      if (!data?.session?.user?.email) {
         setError('Unexpected sign-in response. Please try again.');
         return;
       }
-      try {
-        localStorage.setItem(
-          'studyhub-auth',
-          JSON.stringify({ session: data.session })
-        );
-      } catch {
-        // storage may be unavailable; session cookie flow still applies
-      }
+      signIn(data.session);
       router.replace('/');
-      router.refresh();
     } catch {
       setError('Could not reach the sign-in service. Check your connection.');
     } finally {
@@ -60,7 +54,7 @@ export default function LoginPage() {
           </span>
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">StudyHub</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sign in to continue your learning
+            Sign in to continue
           </p>
         </div>
 
@@ -73,7 +67,7 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -85,11 +79,10 @@ export default function LoginPage() {
                   id="password"
                   type="password"
                   autoComplete="current-password"
-                  placeholder="Your password (min. 6 characters)"
+                  placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  minLength={6}
                 />
               </div>
 
@@ -108,10 +101,6 @@ export default function LoginPage() {
                 {busy ? 'Signing in…' : 'Sign in'}
               </Button>
             </form>
-            <p className="mt-4 text-center text-xs text-muted-foreground">
-              No registration needed — just sign in with your email and a password
-              of your choice. New email? An account is created automatically.
-            </p>
           </CardContent>
         </Card>
       </div>

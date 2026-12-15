@@ -19,6 +19,10 @@
 .DS_Store
 *.pem
 
+# downloaded course materials (local only)
+/drive_mats/
+/drive_folder.html
+
 # debug
 npm-debug.log*
 yarn-debug.log*

@@ -107,20 +107,27 @@ export default function SubjectDetailPage() {
               </AccordionTrigger>
               <AccordionContent>
                 <p className="pb-3 text-sm text-muted-foreground">{chapter.summary}</p>
-                <ul className="divide-y rounded-lg border">
+                <ul className="space-y-3">
                   {chapter.materials.map((m) => {
                     const meta = kindMeta[m.kind];
                     return (
                       <li
                         key={m.id}
-                        className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-accent/50"
+                        className="rounded-lg border bg-background"
                       >
-                        <meta.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        <span className="min-w-0 flex-1 truncate">{m.title}</span>
-                        <Badge variant="outline" className="shrink-0">{meta.label}</Badge>
-                        <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
-                          {m.duration}
-                        </span>
+                        <div className="flex items-center gap-3 px-3 py-2.5 text-sm">
+                          <meta.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <span className="min-w-0 flex-1 font-medium">{m.title}</span>
+                          <Badge variant="outline" className="shrink-0">{meta.label}</Badge>
+                          <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+                            {m.duration}
+                          </span>
+                        </div>
+                        {m.content ? (
+                          <pre className="max-h-80 overflow-auto whitespace-pre-wrap border-t px-3 py-3 font-sans text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                            {m.content}
+                          </pre>
+                        ) : null}
                       </li>
                     );
                   })}

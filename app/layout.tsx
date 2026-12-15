@@ -7,7 +7,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'StudyHub — Personal Learning Platform',
   description:
-    'Your personal learning platform for IDD, RDD, Software Engineering and SQL.',
+    'Personal learning platform for IDD, RDD, RPL, and MySQL — materi UAS CCIT FTUI.',
 };
 
 export default function RootLayout({

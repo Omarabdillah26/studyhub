@@ -110,9 +110,9 @@ function AuthedShell({ children }: { children: React.ReactNode }) {
           <NavLinks />
         </div>
         <div className="rounded-xl border bg-accent/50 p-4">
-          <p className="text-sm font-medium">Keep going!</p>
+          <p className="text-sm font-medium">Siap UAS!</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            You are 3 chapters away from finishing Interface Design &amp; Development.
+            Materi IDD, RDD, RPL, dan MySQL sudah masuk — mulai dari Subjects atau Quizzes.
           </p>
         </div>
       </aside>

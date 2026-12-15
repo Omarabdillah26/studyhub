@@ -17,7 +17,6 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Clock,
   Flame,
   Layers,
   Target,
@@ -30,10 +29,10 @@ import { subjects, weeklyStudyMinutes, recentActivity, scoresByWeek } from '@/li
 import { activityMeta } from '@/lib/activity';
 
 const stats = [
-  { label: 'Overall progress', value: '58%', icon: Target, hint: '+6% this week' },
-  { label: 'Quizzes taken', value: '23', icon: CheckCircle2, hint: 'avg. score 81%' },
-  { label: 'Study time (week)', value: '5h 50m', icon: Clock, hint: '+45m vs last week' },
-  { label: 'Study streak', value: '7 days', icon: Flame, hint: 'personal best!' },
+  { label: 'Subjects', value: '4', icon: Target, hint: 'IDD · RDD · RPL · SQL' },
+  { label: 'Quiz sets', value: '6', icon: CheckCircle2, hint: 'dari materi Drive UAS' },
+  { label: 'Exam bank', value: '40+', icon: Trophy, hint: 'soal simulasi siap pakai' },
+  { label: 'Flashcards', value: '32', icon: Flame, hint: 'konsep kunci tiap mapel' },
 ];
 
 export default function DashboardPage() {
@@ -41,10 +40,10 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Welcome back, Alex
+          Selamat datang
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Here is how your learning is going. Keep the streak alive!
+          Materi UAS dari Drive sudah dimuat. Mulai dari Subjects, Quizzes, atau Exam.
         </p>
       </div>
 
